@@ -66,16 +66,28 @@
       text-align: start;
     }
 
-    /* 縦書き時に句読点（、。）を右上の本来の位置へ寄せる */
+    /* 全角句読点（、。）をさらに右上の位置へ寄せる */
     .kuten {
       display: inline-block;
-      transform: translate(0.42em, -0.45em);
+      transform: translate(0.55em, -0.48em);
     }
 
-    /* 縦書き時に小書き仮名（っ・ゃゅょ・ぁぃぅぇぉ）を少し上へ寄せて間を詰める */
+    /* 半角句読点（､｡）を縦書き向きに回転させて右上へ配置 */
+    .hankaku-kuten {
+      display: inline-block;
+      transform: translate(0.45em, -0.35em) rotate(90deg);
+    }
+
+    /* 小書き仮名（ひらがな・カタカナ共通）を少し上へ寄せて間を詰める */
     .kogana {
       display: inline-block;
       transform: translate(0.12em, -0.18em);
+    }
+
+    /* 伸ばし棒（ー）やダッシュ類を縦書き用の縦棒に回転 */
+    .tatebou {
+      display: inline-block;
+      transform: rotate(90deg);
     }
 
     #page-number-display {
@@ -217,7 +229,7 @@
     if (savedPoem !== null) {
       poemInput.value = savedPoem;
     } else {
-      poemInput.value = "けれどもそれは　うそ\n鯨はやっぱり海にいて\nわたしはやっぱりふしあわせ";
+      poemInput.value = "これが、最後のシャッターチャンスだった。";
     }
 
     if (savedPage !== null) {
@@ -235,12 +247,14 @@
         .replace(/"/g, '&quot;');
     }
 
-    // 句読点と小書き仮名の位置を縦書き向けに調整して描画
+    // 句読点・小書き仮名・長音符の位置と向きを縦書き向けに調整
     function formatVerticalText(rawText) {
       const escaped = escapeHtml(rawText);
       return escaped
         .replace(/([、。])/g, '<span class="kuten">$1</span>')
-        .replace(/([っゃゅょぁぃぅぇぉ])/g, '<span class="kogana">$1</span>');
+        .replace(/([､｡])/g, '<span class="hankaku-kuten">$1</span>')
+        .replace(/([っゃゅょぁぃぅぇぉゎッャュョァィゥェォヮヵヶ])/g, '<span class="kogana">$1</span>')
+        .replace(/([ー－―〜～])/g, '<span class="tatebou">$1</span>');
     }
 
     function updatePreview() {
