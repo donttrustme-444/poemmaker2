@@ -66,16 +66,16 @@
       text-align: start;
     }
 
-    /* 全角句読点（、。）をさらに右上の位置へ寄せる */
+    /* 全角句読点（、。）を右上の位置へ寄せる（現在の調整値を維持） */
     .kuten {
       display: inline-block;
       transform: translate(0.55em, -0.48em);
     }
 
-    /* 半角句読点（､｡）を縦書き向きに回転させて右上へ配置 */
+    /* 半角句読点（､｡）を縦書きの右上へ配置（余計な回転をなくしてすっきり表示） */
     .hankaku-kuten {
       display: inline-block;
-      transform: translate(0.45em, -0.35em) rotate(90deg);
+      transform: translate(0.52em, -0.42em);
     }
 
     /* 小書き仮名（ひらがな・カタカナ共通）を少し上へ寄せて間を詰める */
@@ -84,10 +84,10 @@
       transform: translate(0.12em, -0.18em);
     }
 
-    /* 伸ばし棒（ー）やダッシュ類を縦書き用の縦棒に回転 */
+    /* 伸ばし棒（ー）は回転させず、縦の列の中心に合うよう横位置のみ微調整 */
     .tatebou {
       display: inline-block;
-      transform: rotate(90deg);
+      transform: translate(0.28em, 0);
     }
 
     #page-number-display {
@@ -247,7 +247,7 @@
         .replace(/"/g, '&quot;');
     }
 
-    // 句読点・小書き仮名・長音符の位置と向きを縦書き向けに調整
+    // 句読点・小書き仮名・長音符の位置を縦書き向けに調整
     function formatVerticalText(rawText) {
       const escaped = escapeHtml(rawText);
       return escaped
