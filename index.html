@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>文庫詩原稿</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #E8E4DC;
+      color: #2C2A29;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    /* 正方形の原稿プレビュー枠 */
+    .canvas-wrapper {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      margin-bottom: 18px;
+      background-color: #F5F2EB;
+    }
+
+    #paper {
+      width: 100%;
+      height: 100%;
+      background-color: #F5F2EB;
+      color: #2B2927;
+      font-family: 'Shippori Mincho', serif;
+      position: relative;
+      overflow: hidden;
+      padding-top: 22%;
+      padding-bottom: 15%;
+      padding-left: 14%;
+      padding-right: 14%;
+      display: flex;
+      justify-content: center;
+    }
+
+    #poem-display {
+      writing-mode: vertical-rl;
+      -webkit-writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-size: clamp(13px, 3.6vw, 15.5px);
+      line-height: 2.15;
+      letter-spacing: 0.14em;
+      white-space: pre-wrap;
+      word-break: break-all;
+      height: 100%;
+      align-content: center;
+      text-align: start;
+    }
+
+    #page-number-display {
+      position: absolute;
+      bottom: 6.5%;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: 'Shippori Mincho', serif;
+      font-size: clamp(10px, 2.6vw, 11.5px);
+      letter-spacing: 0.15em;
+      color: #5C5854;
+    }
+
+    /* 入力・操作エリア */
+    .controls {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 145px;
+      padding: 12px;
+      border: 1px solid #D1CCC2;
+      border-radius: 8px;
+      background-color: #FAF8F5;
+      font-family: 'Shippori Mincho', serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #2C2A29;
+      resize: vertical;
+    }
+
+    textarea:focus, input:focus {
+      outline: none;
+      border-color: #8C8275;
+    }
+
+    .sub-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .clear-btn {
+      padding: 6px 12px;
+      background-color: transparent;
+      color: #6E6860;
+      border: 1px solid #CFC9BE;
+      border-radius: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .clear-btn:active {
+      background-color: #E5E0D6;
+      color: #2C2A29;
+    }
+
+    .bottom-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    input[type="text"] {
+      width: 110px;
+      padding: 12px;
+      border: 1px solid #D1CCC2;
+      border-radius: 8px;
+      background-color: #FAF8F5;
+      font-family: 'Shippori Mincho', serif;
+      font-size: 15px;
+      text-align: center;
+      color: #2C2A29;
+    }
+
+    .save-btn {
+      flex: 1;
+      padding: 13px 16px;
+      background-color: #3D3833;
+      color: #F5F2EB;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .save-btn:active {
+      background-color: #262320;
+    }
+
+    .save-btn:disabled {
+      background-color: #9E978E;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="canvas-wrapper">
+    <div id="paper">
+      <div id="poem-display"></div>
+      <div id="page-number-display"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <textarea id="poem-input" placeholder="ここに詩を入力してください..."></textarea>
+    <div class="sub-actions">
+      <button type="button" id="clear-btn" class="clear-btn">全て消す</button>
+    </div>
+    <div class="bottom-row">
+      <input type="text" id="page-input" placeholder="ページ数 (例: 1)" />
+      <button type="button" id="save-btn" class="save-btn">画像として保存</button>
+    </div>
+  </div>
+
+  <script>
+    const poemInput = document.getElementById('poem-input');
+    const pageInput = document.getElementById('page-input');
+    const poemDisplay = document.getElementById('poem-display');
+    const pageNumberDisplay = document.getElementById('page-number-display');
+    const clearBtn = document.getElementById('clear-btn');
+    const saveBtn = document.getElementById('save-btn');
+    const paper = document.getElementById('paper');
+
+    // 保存データの復元
+    const savedPoem = localStorage.getItem('bunko_poem_text');
+    const savedPage = localStorage.getItem('bunko_poem_page');
+
+    if (savedPoem !== null) {
+      poemInput.value = savedPoem;
+    } else {
+      poemInput.value = "朝には一面ぼくの恋だらけ\nさあ早くおきて\n外へ出て　見て　さわって\n\n君の指先や静かでまじめなほっぺたを\nこの恋のせいで赤くしたい";
+    }
+
+    if (savedPage !== null) {
+      pageInput.value = savedPage;
+    } else {
+      pageInput.value = "1";
+    }
+
+    function updatePreview() {
+      poemDisplay.textContent = poemInput.value;
+      pageNumberDisplay.textContent = pageInput.value.trim();
+      localStorage.setItem('bunko_poem_text', poemInput.value);
+      localStorage.setItem('bunko_poem_page', pageInput.value);
+    }
+
+    poemInput.addEventListener('input', updatePreview);
+    pageInput.addEventListener('input', updatePreview);
+
+    // 詩の下書きを全て消す
+    clearBtn.addEventListener('click', () => {
+      if (!poemInput.value) return;
+      const ok = confirm('入力中の詩を下書きごと全て消しますか？');
+      if (ok) {
+        poemInput.value = '';
+        updatePreview();
+        poemInput.focus();
+      }
+    });
+
+    updatePreview();
+
+    // 高画質PNGとして保存（1080x1080px相当）
+    saveBtn.addEventListener('click', async () => {
+      saveBtn.disabled = true;
+      saveBtn.textContent = '作成中...';
+
+      try {
+        await document.fonts.ready;
+        const scale = 1080 / paper.offsetWidth;
+        const canvas = await html2canvas(paper, {
+          scale: scale,
+          backgroundColor: '#F5F2EB',
+          useCORS: true,
+          logging: false
+        });
+
+        const link = document.createElement('a');
+        const pageLabel = pageInput.value.trim() ? `_p${pageInput.value.trim()}` : '';
+        link.download = `poem${pageLabel}_${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } catch (err) {
+        alert('画像の保存に失敗しました。もう一度お試しください。');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '画像として保存';
+      }
+    });
+  </script>
+</body>
+</html>
