@@ -72,6 +72,12 @@
       transform: translate(0.42em, -0.45em);
     }
 
+    /* 縦書き時に小書き仮名（っ・ゃゅょ・ぁぃぅぇぉ）を少し上へ寄せて間を詰める */
+    .kogana {
+      display: inline-block;
+      transform: translate(0.12em, -0.18em);
+    }
+
     #page-number-display {
       position: absolute;
       bottom: 6.5%;
@@ -211,7 +217,7 @@
     if (savedPoem !== null) {
       poemInput.value = savedPoem;
     } else {
-      poemInput.value = "ほら、痛いでしよう。\n泣けばいいじゃないの\n今だけよ\n\nこんな嵐の日は\nいつかの朝に遠くへ行った\n美しい姉を思い出す";
+      poemInput.value = "けれどもそれは　うそ\n鯨はやっぱり海にいて\nわたしはやっぱりふしあわせ";
     }
 
     if (savedPage !== null) {
@@ -229,10 +235,12 @@
         .replace(/"/g, '&quot;');
     }
 
-    // 句読点（、。）を右上の位置に調整して描画
+    // 句読点と小書き仮名の位置を縦書き向けに調整して描画
     function formatVerticalText(rawText) {
       const escaped = escapeHtml(rawText);
-      return escaped.replace(/([、。])/g, '<span class="kuten">$1</span>');
+      return escaped
+        .replace(/([、。])/g, '<span class="kuten">$1</span>')
+        .replace(/([っゃゅょぁぃぅぇぉ])/g, '<span class="kogana">$1</span>');
     }
 
     function updatePreview() {
