@@ -66,6 +66,12 @@
       text-align: start;
     }
 
+    /* 縦書き時に句読点（、。）を右上の本来の位置へ寄せる */
+    .kuten {
+      display: inline-block;
+      transform: translate(0.42em, -0.45em);
+    }
+
     #page-number-display {
       position: absolute;
       bottom: 6.5%;
@@ -205,7 +211,7 @@
     if (savedPoem !== null) {
       poemInput.value = savedPoem;
     } else {
-      poemInput.value = "朝には一面ぼくの恋だらけ\nさあ早くおきて\n外へ出て　見て　さわって\n\n君の指先や静かでまじめなほっぺたを\nこの恋のせいで赤くしたい";
+      poemInput.value = "ほら、痛いでしよう。\n泣けばいいじゃないの\n今だけよ\n\nこんな嵐の日は\nいつかの朝に遠くへ行った\n美しい姉を思い出す";
     }
 
     if (savedPage !== null) {
@@ -214,8 +220,23 @@
       pageInput.value = "1";
     }
 
+    // HTMLエスケープ処理（安全に文字を整形）
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // 句読点（、。）を右上の位置に調整して描画
+    function formatVerticalText(rawText) {
+      const escaped = escapeHtml(rawText);
+      return escaped.replace(/([、。])/g, '<span class="kuten">$1</span>');
+    }
+
     function updatePreview() {
-      poemDisplay.textContent = poemInput.value;
+      poemDisplay.innerHTML = formatVerticalText(poemInput.value);
       pageNumberDisplay.textContent = pageInput.value.trim();
       localStorage.setItem('bunko_poem_text', poemInput.value);
       localStorage.setItem('bunko_poem_page', pageInput.value);
