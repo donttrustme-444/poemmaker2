@@ -66,16 +66,16 @@
       text-align: start;
     }
 
-    /* 全角句読点（、。）を右上の位置へ寄せる（現在の調整値を維持） */
+    /* 全角句読点（、。）を右上の位置へ寄せる */
     .kuten {
       display: inline-block;
       transform: translate(0.55em, -0.48em);
     }
 
-    /* 半角句読点（､｡）を縦書きの右上へ配置（余計な回転をなくしてすっきり表示） */
+    /* 半角句読点（､｡）をもう少し右側へ配置 */
     .hankaku-kuten {
       display: inline-block;
-      transform: translate(0.52em, -0.42em);
+      transform: translate(0.68em, -0.45em);
     }
 
     /* 小書き仮名（ひらがな・カタカナ共通）を少し上へ寄せて間を詰める */
@@ -84,10 +84,10 @@
       transform: translate(0.12em, -0.18em);
     }
 
-    /* 伸ばし棒（ー）は回転させず、縦の列の中心に合うよう横位置のみ微調整 */
+    /* 伸ばし棒（ー）を縦棒向きにしつつ、列の中心に合うよう位置を調整 */
     .tatebou {
       display: inline-block;
-      transform: translate(0.28em, 0);
+      transform: translate(0.18em, 0.05em) rotate(90deg);
     }
 
     #page-number-display {
@@ -229,7 +229,7 @@
     if (savedPoem !== null) {
       poemInput.value = savedPoem;
     } else {
-      poemInput.value = "これが、最後のシャッターチャンスだった。";
+      poemInput.value = "最後の、シャッターチャンス。";
     }
 
     if (savedPage !== null) {
@@ -247,7 +247,7 @@
         .replace(/"/g, '&quot;');
     }
 
-    // 句読点・小書き仮名・長音符の位置を縦書き向けに調整
+    // 句読点・小書き仮名・長音符の位置と向きを縦書き向けに調整
     function formatVerticalText(rawText) {
       const escaped = escapeHtml(rawText);
       return escaped
