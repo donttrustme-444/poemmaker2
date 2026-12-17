@@ -85,13 +85,11 @@
       transform: translate(0.06em, 0.38em) rotate(90deg);
     }
 
-    /* 縦書き用に回転させるカッコ類（（）『』【】など） */
     .kakko-rotate {
       display: inline-block;
       transform: rotate(90deg);
     }
 
-    /* かぎ括弧（「」）の微調整用（必要に応じて数値を変えられます） */
     .kakko-kagi {
       display: inline-block;
     }
@@ -257,7 +255,7 @@
         .replace(/([､｡])/g, '<span class="hankaku-kuten">$1</span>')
         .replace(/([っゃゅょぁぃぅぇぉゎッャュョァィゥェォヮヵヶ])/g, '<span class="kogana">$1</span>')
         .replace(/([ー－―〜～])/g, '<span class="tatebou">$1</span>')
-        .replace(/([（）『』【】〔〕［］｛｝()])/g, '<span class="kakko-rotate">$1</span>')
+        .replace(/([（）『』【】()])/g, '<span class="kakko-rotate">$1</span>')
         .replace(/([「」])/g, '<span class="kakko-kagi">$1</span>');
     }
 
