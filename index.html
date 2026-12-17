@@ -6,7 +6,7 @@
   <title>文庫詩原稿</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     * {
@@ -85,17 +85,23 @@
       transform: translate(0.06em, 0.38em) rotate(90deg);
     }
 
-    /* 開きカッコ：縦書き向きに回転 */
     .kakko-open {
       display: inline-block;
       transform: rotate(90deg);
     }
 
-    /* 閉じカッコ：縦書き向きに回転し、前の文字との間隔を広げる */
     .kakko-close {
       display: inline-block;
       transform: translate(0, 0.35em) rotate(90deg);
       margin-top: 0.35em;
+    }
+
+    /* 「！」や「？」だけ別フォントにして真っ直ぐ立てる */
+    .bikkuri {
+      display: inline-block;
+      font-family: 'Noto Serif JP', serif;
+      font-style: normal;
+      transform: translate(0.04em, 0);
     }
 
     #page-number-display {
@@ -235,7 +241,7 @@
     if (savedPoem !== null) {
       poemInput.value = savedPoem;
     } else {
-      poemInput.value = "「こんにちは」\n（こんにちは）\n『こんにちは』\n【こんにちは】";
+      poemInput.value = "だれか！";
     }
 
     if (savedPage !== null) {
@@ -272,6 +278,11 @@
       html = html.replace(/）/g, '<span class="kakko-close">）</span>');
       html = html.replace(/』/g, '<span class="kakko-close">』</span>');
       html = html.replace(/】/g, '<span class="kakko-close">】</span>');
+
+      html = html.replace(/！/g, '<span class="bikkuri">！</span>');
+      html = html.replace(/!/g, '<span class="bikkuri">!</span>');
+      html = html.replace(/？/g, '<span class="bikkuri">？</span>');
+      html = html.replace(/\?/g, '<span class="bikkuri">?</span>');
 
       return html;
     }
