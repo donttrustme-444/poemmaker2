@@ -85,17 +85,17 @@
       transform: translate(0.06em, 0.38em) rotate(90deg);
     }
 
-    /* 開きカッコ（「（『【など）：縦書き向きに回転 */
+    /* 開きカッコ：縦書き向きに回転 */
     .kakko-open {
       display: inline-block;
       transform: rotate(90deg);
     }
 
-    /* 閉じカッコ（」）』】など）：縦書き向きに回転し、前の文字との間を広げる */
+    /* 閉じカッコ：縦書き向きに回転し、前の文字との間隔を広げる */
     .kakko-close {
       display: inline-block;
       transform: translate(0, 0.35em) rotate(90deg);
-      margin-top: 0.3em;
+      margin-top: 0.35em;
     }
 
     #page-number-display {
@@ -190,4 +190,140 @@
       transition: background-color 0.2s;
     }
 
-    .save-btn
+    .save-btn:active {
+      background-color: #262320;
+    }
+
+    .save-btn:disabled {
+      background-color: #9E978E;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="canvas-wrapper">
+    <div id="paper">
+      <div id="poem-display"></div>
+      <div id="page-number-display"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <textarea id="poem-input" placeholder="ここに詩を入力してください..."></textarea>
+    <div class="sub-actions">
+      <button type="button" id="clear-btn" class="clear-btn">全て消す</button>
+    </div>
+    <div class="bottom-row">
+      <input type="text" id="page-input" placeholder="ページ数 (例: 1)" />
+      <button type="button" id="save-btn" class="save-btn">画像として保存</button>
+    </div>
+  </div>
+
+  <script>
+    const poemInput = document.getElementById('poem-input');
+    const pageInput = document.getElementById('page-input');
+    const poemDisplay = document.getElementById('poem-display');
+    const pageNumberDisplay = document.getElementById('page-number-display');
+    const clearBtn = document.getElementById('clear-btn');
+    const saveBtn = document.getElementById('save-btn');
+    const paper = document.getElementById('paper');
+
+    const savedPoem = localStorage.getItem('bunko_poem_text');
+    const savedPage = localStorage.getItem('bunko_poem_page');
+
+    if (savedPoem !== null) {
+      poemInput.value = savedPoem;
+    } else {
+      poemInput.value = "「こんにちは」\n（こんにちは）\n『こんにちは』\n【こんにちは】";
+    }
+
+    if (savedPage !== null) {
+      pageInput.value = savedPage;
+    } else {
+      pageInput.value = "1";
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatVerticalText(rawText) {
+      let html = escapeHtml(rawText);
+
+      html = html.replace(/、/g, '<span class="kuten">、</span>');
+      html = html.replace(/。/g, '<span class="kuten">。</span>');
+      html = html.replace(/､/g, '<span class="hankaku-kuten">､</span>');
+      html = html.replace(/｡/g, '<span class="hankaku-kuten">｡</span>');
+
+      html = html.replace(/([っゃゅょぁぃぅぇぉゎッャュョァィゥェォヮヵヶ])/g, '<span class="kogana">$1</span>');
+      html = html.replace(/([ー－―〜～])/g, '<span class="tatebou">$1</span>');
+
+      html = html.replace(/「/g, '<span class="kakko-open">「</span>');
+      html = html.replace(/（/g, '<span class="kakko-open">（</span>');
+      html = html.replace(/『/g, '<span class="kakko-open">『</span>');
+      html = html.replace(/【/g, '<span class="kakko-open">【</span>');
+
+      html = html.replace(/」/g, '<span class="kakko-close">」</span>');
+      html = html.replace(/）/g, '<span class="kakko-close">）</span>');
+      html = html.replace(/』/g, '<span class="kakko-close">』</span>');
+      html = html.replace(/】/g, '<span class="kakko-close">】</span>');
+
+      return html;
+    }
+
+    function updatePreview() {
+      poemDisplay.innerHTML = formatVerticalText(poemInput.value);
+      pageNumberDisplay.textContent = pageInput.value.trim();
+      localStorage.setItem('bunko_poem_text', poemInput.value);
+      localStorage.setItem('bunko_poem_page', pageInput.value);
+    }
+
+    poemInput.addEventListener('input', updatePreview);
+    pageInput.addEventListener('input', updatePreview);
+
+    clearBtn.addEventListener('click', () => {
+      if (!poemInput.value) return;
+      const ok = confirm('入力中の詩を下書きごと全て消しますか？');
+      if (ok) {
+        poemInput.value = '';
+        updatePreview();
+        poemInput.focus();
+      }
+    });
+
+    updatePreview();
+
+    saveBtn.addEventListener('click', async () => {
+      saveBtn.disabled = true;
+      saveBtn.textContent = '作成中...';
+
+      try {
+        await document.fonts.ready;
+        const scale = 1080 / paper.offsetWidth;
+        const canvas = await html2canvas(paper, {
+          scale: scale,
+          backgroundColor: '#F5F2EB',
+          useCORS: true,
+          logging: false
+        });
+
+        const link = document.createElement('a');
+        const pageLabel = pageInput.value.trim() ? `_p${pageInput.value.trim()}` : '';
+        link.download = `poem${pageLabel}_${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } catch (err) {
+        alert('画像の保存に失敗しました。もう一度お試しください。');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '画像として保存';
+      }
+    });
+  </script>
+</body>
+</html>
