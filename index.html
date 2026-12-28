@@ -85,6 +85,13 @@
       transform: translate(0.06em, 0.38em) rotate(90deg);
     }
 
+    /* 始めのカギカッコ「：少し右寄りにして出だしの文字との間隔を詰める */
+    .kagi-open {
+      display: inline-block;
+      transform: translate(0.14em, -0.22em) rotate(90deg);
+      margin-bottom: -0.25em;
+    }
+
     .kakko-open {
       display: inline-block;
       transform: rotate(90deg);
@@ -96,7 +103,6 @@
       margin-top: 0.35em;
     }
 
-    /* 「！」や「？」だけ別フォントにして真っ直ぐ立てる */
     .bikkuri {
       display: inline-block;
       font-family: 'Noto Serif JP', serif;
@@ -241,7 +247,7 @@
     if (savedPoem !== null) {
       poemInput.value = savedPoem;
     } else {
-      poemInput.value = "だれか！";
+      poemInput.value = "「これ以上悪くなりようがない」\nと嘆く男がおりました。";
     }
 
     if (savedPage !== null) {
@@ -269,7 +275,7 @@
       html = html.replace(/([っゃゅょぁぃぅぇぉゎッャュョァィゥェォヮヵヶ])/g, '<span class="kogana">$1</span>');
       html = html.replace(/([ー－―〜～])/g, '<span class="tatebou">$1</span>');
 
-      html = html.replace(/「/g, '<span class="kakko-open">「</span>');
+      html = html.replace(/「/g, '<span class="kagi-open">「</span>');
       html = html.replace(/（/g, '<span class="kakko-open">（</span>');
       html = html.replace(/『/g, '<span class="kakko-open">『</span>');
       html = html.replace(/【/g, '<span class="kakko-open">【</span>');
